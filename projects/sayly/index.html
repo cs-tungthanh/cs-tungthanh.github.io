@@ -3,6 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply a saved theme before the page draws; otherwise follow the system
+    try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <title>Sayly – Pronunciation, IPA &amp; Translate</title>
   <meta name="description" content="Select any English text on the web to hear it spoken, see the IPA for every word and read a translation. A free browser extension for English learners.">
   <meta property="og:title" content="Sayly – Pronunciation, IPA &amp; Translate">
@@ -11,20 +16,26 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Noto+Sans:wght@400;500;600&family=Noto+Serif:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Noto+Sans:wght@400;500;600&family=Noto+Serif:wght@400;600&display=swap" rel="stylesheet">
   <style>
+    /* A reading desk: paper with a hint of green, ink text, Sayly green as the one accent,
+       and the yellow highlighter underline from the brand wherever IPA appears */
     :root {
-      --bg: #f6f8f2;
-      --bg-alt: #edf2e8;
-      --surface: #ffffff;
+      --bg: #f6f7f1;
+      --card: #fdfdf9;
+      --raised: #edf0e6;
       --text: #1f2a24;
-      --text-muted: #5b665f;
-      --border: #dfe5da;
-      --green: #2e7d4f;
-      --green-soft: #e1f0e4;
+      --text-2: #4d5851;
+      --text-3: #6a756e;
+      --line: rgba(31, 42, 36, 0.1);
+      --line-strong: rgba(31, 42, 36, 0.18);
+      --accent: #2e7d4f;
+      --accent-hover: #276b43;
+      --on-accent: #ffffff;
       --yellow: #ffd43b;
       --selection: #b9d6fb;
-      --frame-shadow: 0 24px 50px rgba(40, 60, 40, 0.14);
+      --frame-shadow: 0 8px 24px rgba(31, 42, 36, 0.08);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
       /* The extension popup's own colors, from src/content/popup.css */
       --elang-surface: #ffffff;
@@ -50,16 +61,19 @@
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #111613;
-        --bg-alt: #171d19;
-        --surface: #1c221e;
+        --bg: #0f1411;
+        --card: #151b17;
+        --raised: #1d241f;
         --text: #e6ebe7;
-        --text-muted: #a3ada6;
-        --border: #2c342f;
-        --green: #7fd69a;
-        --green-soft: #1d3124;
+        --text-2: #a3ada6;
+        --text-3: #7f8a83;
+        --line: rgba(230, 235, 231, 0.08);
+        --line-strong: rgba(230, 235, 231, 0.16);
+        --accent: #7fd69a;
+        --accent-hover: #95e0ab;
+        --on-accent: #0f1a13;
         --selection: #2f5f3e;
-        --frame-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+        --frame-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 
         --elang-surface: #202124;
         --elang-surface-muted: #2a2b2e;
@@ -84,37 +98,40 @@
       }
     }
     :root[data-theme="dark"] {
-      --bg: #111613;
-      --bg-alt: #171d19;
-      --surface: #1c221e;
+      --bg: #0f1411;
+      --card: #151b17;
+      --raised: #1d241f;
       --text: #e6ebe7;
-      --text-muted: #a3ada6;
-      --border: #2c342f;
-      --green: #7fd69a;
-      --green-soft: #1d3124;
+      --text-2: #a3ada6;
+      --text-3: #7f8a83;
+      --line: rgba(230, 235, 231, 0.08);
+      --line-strong: rgba(230, 235, 231, 0.16);
+      --accent: #7fd69a;
+      --accent-hover: #95e0ab;
+      --on-accent: #0f1a13;
       --selection: #2f5f3e;
-      --frame-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+      --frame-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 
-      --elang-surface: #202124;
-      --elang-surface-muted: #2a2b2e;
-      --elang-text: #e8eaed;
-      --elang-text-muted: #bdc1c6;
-      --elang-text-faint: #9aa0a6;
-      --elang-placeholder: #80868b;
-      --elang-accent: #8ab4f8;
-      --elang-accent-soft: #283447;
-      --elang-accent-strong-soft: #33455f;
-      --elang-accent-ring: #5f84c4;
-      --elang-translation-bg: #1e2a3b;
-      --elang-handle-top: #2d2e31;
-      --elang-handle-bottom: #27282b;
-      --elang-handle-line: #3c4043;
-      --elang-close-bg: rgba(255, 255, 255, 0.12);
-      --elang-close-text: #bdc1c6;
-      --elang-success: #81c995;
-      --elang-skeleton: #2a2b2e;
-      --elang-skeleton-shine: #35363a;
-      --elang-shadow: rgba(0, 0, 0, 0.5);
+        --elang-surface: #202124;
+        --elang-surface-muted: #2a2b2e;
+        --elang-text: #e8eaed;
+        --elang-text-muted: #bdc1c6;
+        --elang-text-faint: #9aa0a6;
+        --elang-placeholder: #80868b;
+        --elang-accent: #8ab4f8;
+        --elang-accent-soft: #283447;
+        --elang-accent-strong-soft: #33455f;
+        --elang-accent-ring: #5f84c4;
+        --elang-translation-bg: #1e2a3b;
+        --elang-handle-top: #2d2e31;
+        --elang-handle-bottom: #27282b;
+        --elang-handle-line: #3c4043;
+        --elang-close-bg: rgba(255, 255, 255, 0.12);
+        --elang-close-text: #bdc1c6;
+        --elang-success: #81c995;
+        --elang-skeleton: #2a2b2e;
+        --elang-skeleton-shine: #35363a;
+        --elang-shadow: rgba(0, 0, 0, 0.5);
     }
 
     * { box-sizing: border-box; }
@@ -126,61 +143,74 @@
       font: 16px/1.6 "Noto Sans", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
-    h1, h2, h3 { font-family: "Bricolage Grotesque", "Noto Sans", sans-serif; line-height: 1.1; margin: 0; }
+    h1, h2, h3 { font-family: "Bricolage Grotesque", "Noto Sans", sans-serif; font-weight: 500; line-height: 1.1; margin: 0; }
+    p { margin: 0; }
     a { color: inherit; }
-    img { max-width: 100%; display: block; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+
+    /* Signature: the yellow underline from the brand, only where IPA appears */
+    .ipa-mark { text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 0.1em; text-underline-offset: 0.14em; text-decoration-skip-ink: none; }
 
     /* Brand, as in the toolbar popup: name plus its IPA underlined in yellow */
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 20px "Noto Sans", sans-serif; }
-    .brand img { width: 34px; height: 34px; }
-    .brand-ipa { font: 400 18px "Noto Serif", serif; color: var(--text-muted); border-bottom: 3px solid var(--yellow); line-height: 1.2; padding: 0 2px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 600 18px/1 "Noto Sans", sans-serif; white-space: nowrap; }
+    .brand img { width: 32px; height: 32px; }
+    .brand-ipa { font: 400 16px/1.2 "Noto Serif", serif; color: var(--text-3); border-bottom: 3px solid var(--yellow); padding: 0 2px; }
 
-    nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 12px; }
-    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 15px; }
-    .nav-links a:not(.btn) { text-decoration: none; color: var(--text-muted); }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 15px; white-space: nowrap; }
+    .nav-links a:not(.btn) { text-decoration: none; color: var(--text-2); transition: color 150ms var(--ease); }
     .nav-links a:not(.btn):hover { color: var(--text); }
 
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: 999px; border: 0;
-      font: 600 16px "Noto Sans", sans-serif; text-decoration: none; cursor: pointer;
-      background: var(--green); color: #fff;
-      transition: filter .15s, transform .15s;
+      display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px;
+      border-radius: 10px; border: 1px solid var(--accent);
+      font: 500 15px/1 "Noto Sans", sans-serif; text-decoration: none; cursor: pointer; white-space: nowrap;
+      background: var(--accent); color: var(--on-accent);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
     }
-    :root[data-theme="dark"] .btn:not(.ghost) { color: #0f1a13; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.ghost) { color: #0f1a13; } }
-    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-    .btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--border); }
-    .btn.ghost:hover { background: var(--bg-alt); filter: none; }
-    .btn.small { padding: 7px 16px; font-size: 14px; }
-    .nav-links .btn { white-space: nowrap; }
-    .label-short { display: none; }
+    .btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn.ghost { background: var(--card); color: var(--text); border-color: var(--line-strong); }
+    .btn.ghost:hover { background: var(--raised); }
+    .btn.small { height: 36px; padding: 0 16px; font-size: 14px; border-radius: 8px; }
 
     /* Hero */
-    .hero { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 56px; align-items: center; padding-top: 40px; padding-bottom: 80px; }
-    .hero h1 { font-size: clamp(40px, 5.6vw, 62px); font-weight: 800; letter-spacing: -0.02em; margin: 0 0 18px; }
-    .hero p.lede { font-size: 19px; color: var(--text-muted); margin: 0 0 28px; max-width: 30em; }
+    .hero {
+      display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center;
+      min-height: min(calc(100svh - 72px), 760px); padding-top: 32px; padding-bottom: 96px;
+    }
+    .hero > * { min-width: 0; }
+    .hero h1 { font-size: clamp(40px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.03em; }
+    .lede { font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 30rem; margin: 24px 0 32px; }
     .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .note { font-size: 14px; color: var(--text-muted); margin-top: 14px; }
+    .note { font-size: 14px; line-height: 20px; color: var(--text-3); margin-top: 16px; }
 
     /* Demo: a page in a browser frame, like the store screenshots */
-    .frame { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: var(--frame-shadow); }
-    .frame-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .frame-url { flex: 1; min-width: 0; background: var(--bg); border-radius: 999px; padding: 5px 14px; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .frame-bar img { width: 22px; height: 22px; }
-    .page { position: relative; padding: 26px 30px 34px; font-family: Georgia, "Noto Serif", serif; }
-    .page h3 { font: 700 26px Georgia, "Noto Serif", serif; margin-bottom: 12px; }
-    .page p { margin: 0 0 12px; font-size: 17px; line-height: 1.85; }
+    .frame { background: var(--card); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: var(--frame-shadow); }
+    .frame-bar { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+    .frame-url { flex: 1; min-width: 0; height: 28px; line-height: 28px; background: var(--raised); border-radius: 8px; padding: 0 12px; font-size: 13px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .frame-bar img { width: 20px; height: 20px; }
+    .page { position: relative; padding: 28px 32px 32px; font-family: Georgia, "Noto Serif", serif; }
+    .page h3 { font: 600 26px/1.2 Georgia, "Noto Serif", serif; margin-bottom: 12px; }
+    .page p { margin: 0 0 12px; font-size: 17px; line-height: 32px; }
     .page ::selection { background: var(--selection); }
-    .try { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; font: 14px "Noto Sans", sans-serif; color: var(--text-muted); }
+    .try { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; font: 14px/20px "Noto Sans", sans-serif; color: var(--text-3); }
     .chip {
-      border: 1px dashed var(--text-muted); background: transparent; color: var(--text);
-      border-radius: 999px; padding: 3px 12px; font: 500 14px "Noto Sans", sans-serif; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px;
+      border: 1px solid var(--line-strong); border-radius: 6px; background: var(--card); color: var(--text);
+      font: 500 13px/1 "Noto Sans", sans-serif; cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
     }
-    .chip:hover { border-style: solid; background: var(--bg-alt); }
-    .try label { margin-left: auto; display: flex; gap: 6px; align-items: center; }
-    .try select { font: 13px "Noto Sans", sans-serif; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 2px 4px; }
+    .chip:hover { background: var(--raised); }
+    .try label { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+    .try select { height: 28px; font: 13px "Noto Sans", sans-serif; background: var(--card); color: var(--text); border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 4px; }
+    kbd {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px;
+      font: 500 12px/1 "Noto Sans", sans-serif; color: var(--text);
+      border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--card);
+    }
 
     /* Port of the extension's popup (src/content/popup.css), kept in step with it */
     .elang-pronunciation-popup {
@@ -259,12 +289,11 @@
     @keyframes elang-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 
     /* YouTube demo: a player with Sayly's subtitles (src/youtube/subtitles.ts), always dark like YouTube */
-    .yt-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 56px; align-items: center; }
-    .yt-grid .section-head { margin-bottom: 0; }
-    .yt-points { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
-    .yt-points li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; color: var(--text-muted); font-size: 15px; }
-    .yt-points strong { color: var(--text); display: block; font-size: 16px; }
-    .yt-points .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; background: var(--green-soft); color: var(--green); font: 700 14px "Noto Sans", sans-serif; }
+    .yt-stage { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 24px; align-items: start; }
+    .yt-points { list-style: none; padding: 0; margin: 56px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+    .yt-points li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; color: var(--text-2); font-size: 15px; line-height: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+    .yt-points strong { color: var(--text); display: block; font-size: 16px; font-weight: 500; }
+    .yt-points .ico { width: 24px; height: 24px; display: grid; place-items: center; color: var(--text-2); }
     .yt-player { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; box-shadow: var(--frame-shadow); container-type: inline-size; user-select: none; -webkit-user-select: none; }
     .yt-scene {
       position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
@@ -295,71 +324,151 @@
     .yt-bar .yt-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
     .yt-cc { font-weight: 700; font-size: 12px; padding: 0 3px; border: 1.5px solid #fff; border-radius: 3px; box-shadow: 0 3px 0 -1px #ff0033; }
     .yt-bar img { width: 22px; height: 22px; }
-    .yt-try { margin-top: 18px; }
-    .yt-try kbd { font: 600 12px "Noto Sans", sans-serif; padding: 0 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); }
+    .yt-subs { font-size: calc(clamp(12px, 3.1cqi, 19px) * var(--sub-scale, 1)); }
+    .yt-subs.off { display: none; }
+
+    /* Sayly's settings panel inside YouTube's player, rebuilt from the extension (always dark, like YouTube) */
+    .yts {
+      background: rgba(28, 28, 28, 0.96); color: #f1f1f1; border-radius: 12px; padding: 16px 16px 12px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), var(--frame-shadow);
+      font: 400 14px/20px Roboto, "Noto Sans", Arial, sans-serif; color-scheme: dark;
+    }
+    .yts-title { color: #aaa; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+    .yts-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+    .yts-row:first-of-type { border-top: 0; }
+    .yts-row .t { font-size: 15px; }
+    .yts-row small { display: block; margin-top: 2px; color: #aaa; font-size: 12px; line-height: 16px; }
+    .yts-check { appearance: none; flex: none; width: 20px; height: 20px; margin: 0; border-radius: 4px; border: 2px solid #aaa; display: grid; place-items: center; cursor: pointer; }
+    .yts-check:checked { background: #8ab4f8; border-color: #8ab4f8; }
+    .yts-check:checked::after { content: ""; width: 10px; height: 6px; border: solid #1f1f1f; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+    .yts-seg { display: flex; flex: none; padding: 2px; border-radius: 16px; background: #333; }
+    .yts-seg button { height: 28px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: #f1f1f1; font: inherit; font-size: 13px; cursor: pointer; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+    .yts-seg button[aria-pressed="true"] { background: #f1f1f1; color: #0f0f0f; }
+    .yts-step { display: flex; flex: none; align-items: center; gap: 4px; }
+    .yts-step button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: #333; color: #f1f1f1; font: 400 18px/1 Roboto, "Noto Sans", sans-serif; cursor: pointer; transition: background-color 150ms var(--ease); }
+    .yts-step button:hover, .yts-seg button[aria-pressed="false"]:hover { background: #444; }
+    .yts-step button:disabled { opacity: 0.4; cursor: default; background: #333; }
+    .yts-step output { min-width: 40px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .yts-check:focus-visible, .yts button:focus-visible, .yts a:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 2px; }
+    .yts-status { margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: #81c995; font-size: 13px; }
+    .yts-more { display: block; margin-top: 8px; text-align: right; color: #8ab4f8; font-size: 13px; text-decoration: none; }
+    .yts-more:hover { text-decoration: underline; }
+
+    /* A calm, neutral frame instead of color washes, so the subtitles carry the moment */
+    .yt-scene { background: radial-gradient(120% 90% at 50% 30%, #26302a 0%, #121613 72%); }
+    .yt-try { margin-top: 16px; }
 
     /* Sections */
-    section.block { padding: 80px 0; }
-    section.alt { background: var(--bg-alt); }
-    .section-head { max-width: 640px; margin-bottom: 40px; }
-    .section-head h2 { font-size: clamp(30px, 4vw, 42px); font-weight: 800; letter-spacing: -0.015em; margin-bottom: 12px; }
-    .section-head p { color: var(--text-muted); margin: 0; font-size: 17px; }
+    section.block { padding: 96px 0; border-top: 1px solid var(--line); }
+    .section-head { max-width: 640px; margin-bottom: 48px; }
+    .section-head h2 { font-size: clamp(30px, 3.6vw, 40px); letter-spacing: -0.02em; margin-bottom: 12px; }
+    .section-head p { color: var(--text-2); font-size: 17px; line-height: 28px; }
+    .text-link { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: text-decoration-color 150ms var(--ease); }
+    .text-link:hover { text-decoration-color: currentColor; }
 
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
-    .step { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
-    .step::before {
-      counter-increment: step; content: counter(step);
-      display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-      background: var(--yellow); color: #1f2a24; font: 800 17px "Bricolage Grotesque", sans-serif; margin-bottom: 14px;
-    }
-    .step h3 { font-size: 21px; margin-bottom: 6px; }
-    .step p { margin: 0; color: var(--text-muted); }
+    /* How it works: three steps in one row, divided by hairlines */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line-strong); counter-reset: step; }
+    .step { padding: 24px 32px 0 0; }
+    .step + .step { padding-left: 32px; border-left: 1px solid var(--line); }
+    .step::before { counter-increment: step; content: counter(step); display: block; margin-bottom: 16px; font: 500 14px/20px "Noto Sans", sans-serif; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .step h3 { font-size: 22px; margin-bottom: 8px; }
+    .step p { color: var(--text-2); font-size: 15px; line-height: 24px; }
 
-    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-    .feature { background: var(--bg); padding: 26px 24px; }
-    .feature .ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--green-soft); color: var(--green); margin-bottom: 14px; }
-    .feature h3 { font-size: 19px; margin-bottom: 6px; }
-    .feature p { margin: 0; color: var(--text-muted); font-size: 15px; }
+    /* Features: a quiet list, line icons in the secondary text color */
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px 32px; }
+    .feature { border-top: 1px solid var(--line); padding-top: 20px; }
+    .feature .ico { height: 20px; display: flex; align-items: center; color: var(--text-2); margin-bottom: 12px; }
+    .feature .ico.glyph { font: 400 16px/1 "Noto Serif", serif; }
+    .feature h3 { font-size: 18px; line-height: 1.25; margin-bottom: 8px; }
+    .feature p { color: var(--text-2); font-size: 15px; line-height: 24px; }
 
-    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    /* Gallery: one wide shot with its caption beside it, two below */
+    .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 32px; }
     .gallery figure { margin: 0; }
-    .gallery img { border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 10px 24px rgba(0,0,0,.08); }
-    .gallery figcaption { margin-top: 10px; font-size: 15px; color: var(--text-muted); }
-    .gallery figcaption strong { color: var(--text); display: block; }
+    .gallery img { border-radius: 12px; border: 1px solid var(--line); }
+    .gallery figcaption { margin-top: 16px; font-size: 15px; line-height: 24px; color: var(--text-2); }
+    .gallery figcaption strong { display: block; margin-bottom: 4px; color: var(--text); font-weight: 500; font-size: 16px; }
+    .gallery .wide { grid-column: 1 / -1; display: grid; grid-template-columns: 8fr 4fr; gap: 40px; align-items: center; }
+    .gallery .wide figcaption { margin: 0; font-size: 17px; line-height: 28px; }
+    .gallery .wide figcaption strong { font: 500 24px/1.2 "Bricolage Grotesque", sans-serif; margin-bottom: 8px; }
 
-    .privacy { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
-    .privacy ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-    .privacy li { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
-    .privacy li strong { display: block; }
-    .privacy li span { color: var(--text-muted); }
+    /* Privacy: rows divided by hairlines */
+    .privacy { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+    .privacy .section-head { margin-bottom: 0; }
+    .privacy .section-head .text-link { display: inline-block; margin-top: 16px; font-size: 15px; font-weight: 500; }
+    .privacy ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line-strong); }
+    .privacy li { display: grid; grid-template-columns: 180px 1fr; gap: 24px; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 24px; }
+    .privacy li strong { font-weight: 500; }
+    .privacy li span { color: var(--text-2); }
 
-    .final { text-align: center; padding-top: 88px; padding-bottom: 88px; }
-    .final img { width: 96px; height: 96px; margin: 0 auto; }
-    .final h2 { font-size: clamp(32px, 5vw, 48px); font-weight: 800; margin: 16px 0 12px; }
-    .final p { color: var(--text-muted); margin: 0 0 28px; font-size: 17px; }
+    .final { text-align: center; padding-top: 96px; padding-bottom: 96px; border-top: 1px solid var(--line); }
+    .final img { width: 80px; height: 80px; margin: 0 auto; }
+    .final h2 { font-size: 40px; letter-spacing: -0.02em; margin: 24px 0 12px; }
+    .final p { color: var(--text-2); margin: 0 auto 32px; font-size: 17px; line-height: 28px; max-width: 32rem; }
     .final .cta { justify-content: center; }
 
-    footer { border-top: 1px solid var(--border); padding: 24px 0 40px; font-size: 14px; color: var(--text-muted); }
+    footer { border-top: 1px solid var(--line); padding: 24px 0 40px; font-size: 14px; color: var(--text-3); }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
-    footer a { color: var(--text-muted); }
+    footer a { color: var(--text-2); text-underline-offset: 4px; }
 
-    @media (max-width: 900px) {
-      .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 16px; }
-      .yt-grid { grid-template-columns: 1fr; gap: 36px; }
-      .features { grid-template-columns: 1fr 1fr; }
-      .gallery { grid-template-columns: 1fr; max-width: 640px; }
-      .privacy { grid-template-columns: 1fr; }
+    /* One entrance on load */
+    @media (prefers-reduced-motion: no-preference) {
+      .hero > * { animation: rise 400ms var(--ease) both; }
+      .hero > *:nth-child(2) { animation-delay: 60ms; }
+      @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
     }
-    @media (max-width: 560px) {
-      .label-long { display: none; }
-      .label-short { display: inline; }
-      .nav-links a.hide-sm, .brand-ipa { display: none; }
-      .steps, .features { grid-template-columns: 1fr; }
-      .page { padding: 20px 18px 26px; }
-      .page p { font-size: 16px; }
-      section.block { padding: 56px 0; }
+
+    @media (max-width: 1000px) {
+      .nav-links .hide-md { display: none; }
+      .features { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .hero, .privacy { grid-template-columns: 1fr; gap: 48px; }
+      .yt-stage { grid-template-columns: 1fr; }
+      .yts { max-width: 400px; }
+      .yt-points { grid-template-columns: 1fr 1fr; }
+      .hero { min-height: 0; padding-top: 48px; padding-bottom: 80px; }
+      .gallery, .gallery .wide { grid-template-columns: 1fr; gap: 24px; }
+      .gallery { gap: 40px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding-left: 24px; padding-right: 24px; }
+      .brand-ipa, .nav-links .hide-sm { display: none; }
+      .hero h1 { font-size: 40px; }
+      .steps { grid-template-columns: 1fr; border-top: 0; }
+      .step, .step + .step { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--line-strong); }
+      .step + .step { margin-top: 24px; }
+      .features, .yt-points { grid-template-columns: 1fr; gap: 32px; }
+      .page { padding: 20px 20px 24px; }
+      .page p { font-size: 16px; line-height: 28px; }
+      section.block, .final { padding-top: 64px; padding-bottom: 64px; }
+      .final h2 { font-size: 32px; }
+      .privacy li { grid-template-columns: 1fr; gap: 4px; }
       .yt-subs { bottom: 44px; }
       .yt-bar { height: 32px; }
+    }
+    .icon-link { display: grid; place-items: center; width: 36px; height: 36px; margin: 0 -4px; border: 1px solid transparent; border-radius: 8px; transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease); }
+    .icon-link:hover { background: var(--raised); border-color: var(--line-strong); }
+    .icon-link svg { display: block; }
+    /* Theme toggle: follows the system until the visitor picks one, shared by every page on the site */
+    :root { color-scheme: light dark; }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    .nav-links { align-items: center; }
+    .theme-toggle {
+      display: grid; place-items: center; width: 36px; height: 36px; padding: 0; margin: 0 -4px;
+      border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .theme-toggle:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .theme-toggle svg { display: block; }
+    .theme-toggle .sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
     }
   </style>
 </head>
@@ -368,11 +477,11 @@
     <nav>
       <a class="brand" href="#"><img src="sayly.png" alt="">Sayly <span class="brand-ipa">/ˈseɪ.li/</span></a>
       <div class="nav-links">
-        <a class="hide-sm" href="#how">How it works</a>
-        <a class="hide-sm" href="#features">Features</a>
-        <a class="hide-sm" href="#youtube">YouTube</a>
-        <a class="hide-sm" href="https://github.com/cs-tungthanh/sayly">GitHub</a>
-        <a class="btn ghost small" href="/" title="Tung Thanh's homepage"><span class="label-long">About the author</span><span class="label-short">Author</span></a>
+        <a class="hide-md" href="#how">How it works</a>
+        <a class="hide-md" href="#features">Features</a>
+        <a class="hide-md" href="#youtube">YouTube</a>
+        <a class="icon-link" href="https://github.com/cs-tungthanh/sayly" aria-label="Sayly on GitHub" title="Sayly on GitHub"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <button class="theme-toggle" type="button" aria-label="Switch theme"><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
         <a class="btn small" href="https://chromewebstore.google.com/detail/cjjpjacmmikigllekaeokclopngphbgo">Add to Chrome</a>
       </div>
     </nav>
@@ -381,10 +490,11 @@
   <main>
     <div class="wrap hero">
       <div>
-        <h1>Hear any word, see its IPA</h1>
+        <h1>Hear any word, see its <span class="ipa-mark">IPA</span></h1>
         <p class="lede">Select English text on any web page. Sayly reads it aloud, shows how every word is pronounced and translates it into your language, right where you're reading.</p>
         <div class="cta">
-          <a class="btn" href="https://chromewebstore.google.com/detail/cjjpjacmmikigllekaeokclopngphbgo">Add to Chrome — it's free</a>
+          <a class="btn" href="https://chromewebstore.google.com/detail/cjjpjacmmikigllekaeokclopngphbgo">Add to Chrome</a>
+          <a class="btn ghost" href="#youtube">See it on YouTube</a>
         </div>
         <p class="note">Free on the Chrome Web Store. Works in Microsoft Edge too.</p>
       </div>
@@ -398,7 +508,7 @@
           <h3>Words that trip people up</h3>
           <p id="demoText">The colonel read the recipe twice before cooking the quiche. Though the weather was rough, he walked through the thorough rain.</p>
           <div class="try">
-            Select some text, or try:
+            Select some text, or try
             <button class="chip" type="button" data-pick="colonel">a word</button>
             <button class="chip" type="button" data-pick="The colonel read the recipe twice before cooking the quiche.">a sentence</button>
             <label>Speed
@@ -416,7 +526,7 @@
       </div>
     </div>
 
-    <section class="block alt" id="how">
+    <section class="block" id="how">
       <div class="wrap">
         <div class="section-head">
           <h2>Learn the sound while you read</h2>
@@ -447,68 +557,57 @@
         </div>
         <div class="features">
           <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></div>
+            <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></div>
             <h3>Hear it</h3>
             <p>Play the whole selection or a single word, from 0.5× to 1.5× speed.</p>
           </div>
           <div class="feature">
-            <div class="ico" style="font: 600 15px 'Noto Sans'">/ə/</div>
+            <div class="ico glyph" aria-hidden="true">/ə/</div>
             <h3>IPA for every word</h3>
             <p>American English from the built-in CMU Pronouncing Dictionary, about 126,000 words, so most lookups never leave your browser.</p>
           </div>
           <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></div>
+            <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></div>
             <h3>Translate</h3>
             <p>Into 32 languages, Vietnamese by default. Sayly detects the language you selected, and a single word also shows its meanings by part of speech.</p>
           </div>
           <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div>
+            <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></div>
             <h3>Dictionary link</h3>
             <p>Open any word on Dictionary.com or Cambridge Dictionary for meanings and examples.</p>
           </div>
           <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></div>
+            <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></div>
             <h3>Copy in one click</h3>
             <p>Copy a word with its IPA, or a selection with its translation, straight into your notes.</p>
           </div>
           <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></div>
+            <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/></svg></div>
             <h3>Your choice of trigger</h3>
             <p>Open the popup as soon as you select, show a small icon to click first, or turn it off.</p>
           </div>
           <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="6"/><circle cx="8" cy="12" r="2"/></svg></div>
+            <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="6"/><circle cx="8" cy="12" r="2"/></svg></div>
             <h3>Per-site switch</h3>
             <p>Turn Sayly off on sites where you don't want it, right from the toolbar.</p>
           </div>
           <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
+            <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
             <h3>Natural voices</h3>
             <p>Microsoft's natural voice in Edge, Google's voice elsewhere, or any voice installed on your system.</p>
-          </div>
-          <div class="feature">
-            <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></div>
-            <h3>Light, dark, out of the way</h3>
-            <p>Pick a theme or follow your system. Drag the popup anywhere; press Esc or click outside to close.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="block alt" id="youtube">
-      <div class="wrap yt-grid">
+    <section class="block" id="youtube">
+      <div class="wrap">
         <div class="section-head">
           <h2>Learn English from YouTube</h2>
           <p>Sayly turns any video with captions into a listening lesson, right inside YouTube's player.</p>
-          <ul class="yt-points">
-            <li><span class="ico">Aa</span><span><strong>Whole sentences on screen</strong>Sayly subtitles show complete sentences instead of short caption chunks, keep the last one to three in view, and light up each word as it's spoken.</span></li>
-            <li><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></svg></span><span><strong>Hover a word</strong>The video pauses and the word's popup opens with its IPA, sound and meaning. Move away and it plays on.</span></li>
-            <li><span class="ico">A D</span><span><strong>Hear it again</strong>Press A to replay the sentence you just heard, D to move to the next one, or set them to skip a few seconds instead.</span></li>
-            <li><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span><span><strong>Settings in the player</strong>A Sayly button next to the gear sets subtitle size, sentences shown and shortcuts, in full screen too.</span></li>
-          </ul>
         </div>
-
-        <div>
+        <div class="yt-stage">
+          <div>
           <div class="yt-player" id="ytPlayer">
             <div class="yt-scene"></div>
             <div class="yt-subs" id="ytSubs" aria-live="off"></div>
@@ -525,15 +624,34 @@
             Hover a word, or press
             <button class="chip" type="button" data-yt="back"><kbd>A</kbd> replay</button>
             <button class="chip" type="button" data-yt="next"><kbd>D</kbd> next</button>
-            <label>Sentences shown
-              <select id="ytLines">
-                <option value="1">1</option>
-                <option value="2" selected>2</option>
-                <option value="3">3</option>
-              </select>
-            </label>
+            <select id="ytLines" hidden aria-hidden="true">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+          </div>
+
+          <div class="yts" role="group" aria-label="Sayly settings in the YouTube player">
+            <div class="yts-title">Sayly</div>
+            <label class="yts-row"><span><span class="t">A / D shortcuts</span><small>A: hear the sentence again (twice: the one before) · D: next sentence</small></span><input class="yts-check" type="checkbox" id="ytsKeys" checked></label>
+            <div class="yts-row"><span class="t">Jump by</span><span class="yts-seg" id="ytsJump"><button type="button" data-v="sentence" aria-pressed="true">Sentence</button><button type="button" data-v="seconds" aria-pressed="false">Seconds</button></span></div>
+            <div class="yts-row"><span class="t">Without captions, skip by</span><span class="yts-step" data-step="skip" data-min="1" data-max="10" data-by="1" data-unit="s"><button type="button" aria-label="Less">−</button><output>2s</output><button type="button" aria-label="More">+</button></span></div>
+            <label class="yts-row"><span><span class="t">Sayly subtitles</span><small>Whole sentences in place of YouTube's captions, with the spoken word marked</small></span><input class="yts-check" type="checkbox" id="ytsSubs" checked></label>
+            <div class="yts-row"><span class="t">Sentences shown</span><span class="yts-step" data-step="lines" data-min="1" data-max="3" data-by="1" data-unit=""><button type="button" aria-label="Fewer">−</button><output>2</output><button type="button" aria-label="More">+</button></span></div>
+            <div class="yts-row"><span class="t">Subtitle size</span><span class="yts-step" data-step="size" data-min="18" data-max="36" data-by="2" data-unit="px"><button type="button" aria-label="Smaller">−</button><output>26px</output><button type="button" aria-label="Larger">+</button></span></div>
+            <label class="yts-row"><span><span class="t">Hover words in captions</span><small>Pauses on a word to show its popup; resumes when you move away</small></span><input class="yts-check" type="checkbox" id="ytsHover" checked></label>
+            <div class="yts-status">Sentences ready from this video's captions</div>
+            <a class="yts-more" href="#settings">All settings</a>
           </div>
         </div>
+
+        <ul class="yt-points">
+            <li><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M7 15h4M15 15h2M7 11h2M13 11h4"/></svg></span><span><strong>Whole sentences on screen</strong>Sayly subtitles show complete sentences instead of short caption chunks, keep the last one to three in view, and light up each word as it's spoken.</span></li>
+            <li><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></svg></span><span><strong>Hover a word</strong>The video pauses and the word's popup opens with its IPA, sound and meaning. Move away and it plays on.</span></li>
+            <li><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></span><span><strong>Hear it again</strong>Press <kbd>A</kbd> to replay the sentence you just heard, <kbd>D</kbd> to move to the next one, or set them to skip a few seconds instead.</span></li>
+            <li><span class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></span><span><strong>Settings in the player</strong>A Sayly button next to the gear sets subtitle size, sentences shown and shortcuts, in full screen too.</span></li>
+          </ul>
       </div>
     </section>
 
@@ -543,28 +661,28 @@
           <h2>A closer look</h2>
         </div>
         <div class="gallery">
-          <figure>
-            <img src="screens/sayly-2-sentence.png" alt="Sayly popup over a sentence, with one word's IPA bubble open and a Vietnamese translation" loading="lazy">
+          <figure class="wide">
+            <img src="screens/sayly-2-sentence.png" alt="Sayly popup over a sentence, with one word's IPA bubble open and a Vietnamese translation" width="1280" height="800" loading="lazy">
             <figcaption><strong>Every word in a sentence</strong>Hear the sentence, read the translation, tap any word for its IPA.</figcaption>
           </figure>
-          <figure>
-            <img src="screens/sayly-3-settings.png" alt="Sayly toolbar popup with trigger, speed, language, dictionary and theme settings" loading="lazy">
+          <figure id="settings">
+            <img src="screens/sayly-3-settings.png" alt="Sayly toolbar popup with trigger, speed, language, dictionary and theme settings" width="1280" height="800" loading="lazy">
             <figcaption><strong>Your popup, your way</strong>Popup or icon, voice speed, language and dictionary, all from the toolbar.</figcaption>
           </figure>
           <figure>
-            <img src="screens/sayly-4-dark.png" alt="Sayly popup and settings in the dark theme" loading="lazy">
-            <figcaption><strong>Easy on the eyes at night</strong>Light, dark, or match your system.</figcaption>
+            <img src="screens/sayly-4-dark.png" alt="Sayly popup and settings in the dark theme" width="1280" height="800" loading="lazy">
+            <figcaption><strong>Easy on the eyes at night</strong>Light, dark, or match your system. Drag the popup anywhere; press Esc or click outside to close.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
-    <section class="block alt" id="privacy">
+    <section class="block" id="privacy">
       <div class="wrap privacy">
         <div class="section-head">
           <h2>Your reading stays yours</h2>
           <p>Sayly collects no data and has no analytics. Pronunciation and IPA work locally for words in the built-in dictionary.</p>
-          <p style="margin-top:16px"><a href="https://github.com/cs-tungthanh/sayly/blob/master/PRIVACY.md">Read the privacy policy</a></p>
+          <a class="text-link" href="https://github.com/cs-tungthanh/sayly/blob/master/PRIVACY.md">Read the privacy policy</a>
         </div>
         <ul>
           <li><strong>Missing words</strong><span>Only a word the built-in dictionary doesn't know is sent to the Free Dictionary API.</span></li>
@@ -1072,7 +1190,7 @@
         ytCloseTimer = null;
         return;
       }
-      const span = e.target.closest?.('.yt-word');
+      const span = document.getElementById('ytsHover').checked ? e.target.closest?.('.yt-word') : null;
       if (!span) {
         ytCancelOpen();
         ytScheduleClose();
@@ -1116,8 +1234,40 @@
       ytSetPlaying(true);
     }
 
+    // Sayly's settings panel: each control changes the player above
+    const ytsSettings = { jump: 'sentence', skip: 2, lines: 2, size: 26 };
+    function ytsSkip(direction) {
+      if (popupHost === ytPlayer) hidePopup();
+      ytTimeNow = Math.min(Math.max(ytTimeNow + direction * ytsSettings.skip, 0), YT_DURATION - 0.1);
+      ytShownKey = '-';
+      ytSetPlaying(true);
+    }
+    const ytMove = (direction) => (ytsSettings.jump === 'seconds' ? ytsSkip(direction) : ytJump(direction));
+    document.querySelectorAll('#ytsJump button').forEach((btn) => btn.addEventListener('click', () => {
+      ytsSettings.jump = btn.dataset.v;
+      document.querySelectorAll('#ytsJump button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    }));
+    document.querySelectorAll('.yts-step').forEach((step) => {
+      const [less, more] = step.querySelectorAll('button');
+      const out = step.querySelector('output');
+      const { min, max, by } = { min: Number(step.dataset.min), max: Number(step.dataset.max), by: Number(step.dataset.by) };
+      const show = () => {
+        const v = ytsSettings[step.dataset.step];
+        out.textContent = v + step.dataset.unit;
+        less.disabled = v <= min;
+        more.disabled = v >= max;
+        if (step.dataset.step === 'lines') { ytLines.value = String(v); ytLines.dispatchEvent(new Event('change')); }
+        if (step.dataset.step === 'size') ytSubs.style.setProperty('--sub-scale', String(v / 26));
+      };
+      less.addEventListener('click', () => { ytsSettings[step.dataset.step] = Math.max(min, ytsSettings[step.dataset.step] - by); show(); });
+      more.addEventListener('click', () => { ytsSettings[step.dataset.step] = Math.min(max, ytsSettings[step.dataset.step] + by); show(); });
+      show();
+    });
+    document.getElementById('ytsSubs').addEventListener('change', (e) => ytSubs.classList.toggle('off', !e.target.checked));
+    document.getElementById('ytsHover').addEventListener('change', (e) => { if (!e.target.checked && popupHost === ytPlayer) hidePopup(); });
+
     document.querySelectorAll('[data-yt]').forEach((btn) => {
-      btn.addEventListener('click', () => ytJump(btn.dataset.yt === 'next' ? 1 : -1));
+      btn.addEventListener('click', () => ytMove(btn.dataset.yt === 'next' ? 1 : -1));
     });
 
     // A and D work while the player is on screen, as on a YouTube watch page
@@ -1125,10 +1275,11 @@
       if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
       const key = e.key.toLowerCase();
       if (key !== 'a' && key !== 'd') return;
+      if (!document.getElementById('ytsKeys').checked) return;
       const box = ytPlayer.getBoundingClientRect();
       if (box.bottom < 0 || box.top > innerHeight) return;
       e.preventDefault();
-      ytJump(key === 'd' ? 1 : -1);
+      ytMove(key === 'd' ? 1 : -1);
     });
 
     ytLines.addEventListener('change', () => { ytShownKey = '-'; });
@@ -1145,6 +1296,25 @@
     requestAnimationFrame((now) => { ytLastFrame = now; ytFrame(now); });
 
     speechSynthesis?.getVoices();
+  </script>
+  <script>
+    // Flip between light and dark, remember the choice, and keep the button's label honest
+    (() => {
+      const root = document.documentElement;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.dataset.theme || (system.matches ? 'dark' : 'light');
+      const label = () => document.querySelectorAll('.theme-toggle').forEach((b) => {
+        b.setAttribute('aria-label', current() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      });
+      document.querySelectorAll('.theme-toggle').forEach((b) => b.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        label();
+      }));
+      system.addEventListener('change', label);
+      label();
+    })();
   </script>
 </body>
 </html>
