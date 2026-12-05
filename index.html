@@ -3,6 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Apply a saved theme before the page draws; otherwise follow the system
+    try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
   <title>Tung Thanh – Software Engineer</title>
   <meta name="description" content="Tung Thanh is a software engineer and solution architect in Vietnam, building scalable backend systems with Go, Node.js and TypeScript on AWS.">
   <meta property="og:title" content="Tung Thanh – Software Engineer">
@@ -10,51 +15,56 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
+    /* Light: warm drafting paper. Dark: blueprint ink. One teal accent for the traced request. */
     :root {
-      --bg: #f6f8fa;
-      --bg-alt: #eef1f4;
-      --surface: #ffffff;
-      --text: #1f2328;
-      --text-muted: #59636e;
-      --border: #d1d9e0;
+      --bg: #f7f4ee;
+      --card: #fdfbf7;
+      --raised: #efe9df;
+      --text: #1f1b16;
+      --text-2: #5e554a;
+      --text-3: #7b7266;
+      --line: rgba(31, 27, 22, 0.1);
+      --line-strong: rgba(31, 27, 22, 0.2);
+      --grid: rgba(31, 27, 22, 0.05);
       --accent: #0f766e;
-      --accent-soft: #d7f0ec;
-      --node: #ffffff;
-      --wire: #c3ccd5;
-      --dot: #0f766e;
-      --shadow: 0 16px 40px rgba(31, 35, 40, 0.08);
+      --btn-bg: #1f1b16;
+      --btn-text: #fdfbf7;
+      --sheet-shadow: 0 8px 24px rgba(31, 27, 22, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0d1117;
-        --bg-alt: #111720;
-        --surface: #161b22;
-        --text: #e6edf3;
-        --text-muted: #8b949e;
-        --border: #2a313c;
+        --bg: #0b0d14;
+        --card: #11141c;
+        --raised: #1a1e28;
+        --text: #eef0f5;
+        --text-2: #a3a9b8;
+        --text-3: #7a8296;
+        --line: rgba(238, 240, 245, 0.08);
+        --line-strong: rgba(238, 240, 245, 0.18);
+        --grid: rgba(238, 240, 245, 0.035);
         --accent: #2dd4bf;
-        --accent-soft: #12302d;
-        --node: #161b22;
-        --wire: #3d4651;
-        --dot: #2dd4bf;
-        --shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+        --btn-bg: #eef0f5;
+        --btn-text: #0b0d14;
+        --sheet-shadow: none;
       }
     }
     :root[data-theme="dark"] {
-      --bg: #0d1117;
-      --bg-alt: #111720;
-      --surface: #161b22;
-      --text: #e6edf3;
-      --text-muted: #8b949e;
-      --border: #2a313c;
+      --bg: #0b0d14;
+      --card: #11141c;
+      --raised: #1a1e28;
+      --text: #eef0f5;
+      --text-2: #a3a9b8;
+      --text-3: #7a8296;
+      --line: rgba(238, 240, 245, 0.08);
+      --line-strong: rgba(238, 240, 245, 0.18);
+      --grid: rgba(238, 240, 245, 0.035);
       --accent: #2dd4bf;
-      --accent-soft: #12302d;
-      --node: #161b22;
-      --wire: #3d4651;
-      --dot: #2dd4bf;
-      --shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+      --btn-bg: #eef0f5;
+      --btn-text: #0b0d14;
+      --sheet-shadow: none;
     }
 
     * { box-sizing: border-box; }
@@ -63,127 +73,206 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font: 16px/1.65 "IBM Plex Sans", system-ui, sans-serif;
+      font: 16px/1.6 "IBM Plex Sans", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
     img { display: block; max-width: 100%; }
-    h1, h2, h3 { line-height: 1.15; margin: 0; }
+    h1, h2, h3 { margin: 0; font-weight: 500; }
+    p { margin: 0; }
     .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
 
-    nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0; }
-    .logo { font: 500 16px "IBM Plex Mono", monospace; text-decoration: none; }
-    .logo span { color: var(--accent); }
-    .nav-links { display: flex; gap: 22px; font-size: 15px; }
-    .nav-links a { text-decoration: none; color: var(--text-muted); }
+    /* Signature: a hairline node box, the same shape as the boxes in the diagram */
+    .node {
+      display: inline-flex; align-items: center; height: 24px; padding: 0 8px;
+      border: 1px solid var(--line-strong); border-radius: 6px;
+      font: 400 12px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--text-2);
+      white-space: nowrap;
+    }
+    .nodes { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* Navigation */
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 72px; }
+    .logo { display: inline-flex; align-items: center; gap: 8px; font: 500 16px/1 "IBM Plex Mono", monospace; text-decoration: none; }
+    .logo i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .nav-links { display: flex; gap: 24px; font-size: 15px; }
+    .nav-links a { text-decoration: none; color: var(--text-2); transition: color 150ms var(--ease); }
     .nav-links a:hover { color: var(--text); }
 
     /* Hero */
-    .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding-top: 48px; padding-bottom: 88px; }
-    .kicker { font: 500 14px "IBM Plex Mono", monospace; color: var(--accent); margin: 0 0 14px; }
-    .hero h1 { font-size: clamp(42px, 6vw, 66px); font-weight: 700; letter-spacing: -0.025em; }
-    .hero .role { font-size: clamp(20px, 2.4vw, 24px); color: var(--text-muted); margin: 12px 0 22px; }
-    .hero p.lede { font-size: 18px; margin: 0 0 30px; max-width: 32em; }
+    .hero {
+      display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: center;
+      min-height: min(calc(100svh - 72px), 720px); padding-top: 32px; padding-bottom: 96px;
+    }
+    .who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 24px; font-size: 15px; }
+    .who strong { font-weight: 500; }
+    .who span { color: var(--text-2); }
+    .hero h1 { font-size: clamp(40px, 4.8vw, 56px); line-height: 1.06; letter-spacing: -0.03em; }
+    .lede { font-size: 18px; line-height: 28px; color: var(--text-2); max-width: 32rem; margin: 24px 0 32px; }
     .cta { display: flex; flex-wrap: wrap; gap: 12px; }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 8px;
-      font: 600 15px "IBM Plex Sans", sans-serif; text-decoration: none;
-      background: var(--accent); color: #fff; border: 1px solid var(--accent); transition: filter .15s;
+      display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 8px;
+      font: 500 15px/1 "IBM Plex Sans", sans-serif; text-decoration: none;
+      background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-bg);
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
     }
-    :root[data-theme="dark"] .btn:not(.ghost) { color: #0d1117; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn:not(.ghost) { color: #0d1117; } }
-    .btn:hover { filter: brightness(1.08); }
-    .btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
-    .btn.ghost:hover { background: var(--surface); filter: none; }
+    .btn:hover { background: var(--text-2); border-color: var(--text-2); }
+    .btn:active { transform: scale(0.98); }
+    .btn.ghost { background: var(--card); color: var(--text); border-color: var(--line-strong); }
+    .btn.ghost:hover { background: var(--raised); }
 
-    .diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 14px 14px 10px; }
-    .diagram-bar { display: flex; gap: 6px; align-items: center; padding: 0 4px 10px; }
-    .diagram-bar i { width: 10px; height: 10px; border-radius: 50%; display: block; }
-    .diagram-bar i:nth-child(1) { background: #ff5f57; }
-    .diagram-bar i:nth-child(2) { background: #febc2e; }
-    .diagram-bar i:nth-child(3) { background: #28c840; }
-    .diagram-bar span { margin-left: 8px; font: 13px "IBM Plex Mono", monospace; color: var(--text-muted); }
-    .diagram svg { width: 100%; height: auto; display: block; }
-    .diagram .box { fill: var(--node); stroke: var(--border); }
-    .diagram .box.hot { stroke: var(--accent); }
-    .diagram .label { font: 12px "IBM Plex Mono", monospace; fill: var(--text); }
-    .diagram .wire { fill: none; stroke: var(--wire); stroke-width: 1.5; }
-    .diagram .dot { fill: var(--dot); }
+    /* The moment: an architecture sheet on a drafting grid */
+    .sheet {
+      background-color: var(--card);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: -1px -1px;
+      border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: var(--sheet-shadow);
+      overflow: hidden;
+    }
+    .sheet-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      height: 44px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--card);
+      font: 400 12px/1 "IBM Plex Mono", monospace; color: var(--text-3);
+    }
+    .legend { display: inline-flex; align-items: center; gap: 8px; }
+    .legend i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .sheet svg { display: block; width: 100%; height: auto; padding: 24px 20px; }
+    .sheet .box { fill: var(--card); stroke: var(--line-strong); }
+    .sheet .box.on { stroke: var(--accent); }
+    .sheet .label { font: 12px "IBM Plex Mono", monospace; fill: var(--text-2); }
+    .sheet .label.on { fill: var(--text); }
+    .sheet .wire { fill: none; stroke: var(--line-strong); stroke-width: 1.25; }
+    .sheet .route { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0.55; }
+    .sheet .dot { fill: var(--accent); }
+    .sheet figcaption { padding: 0 20px 16px; font-size: 13px; line-height: 20px; color: var(--text-3); }
 
     /* Sections */
-    section.block { padding: 80px 0; border-top: 1px solid var(--border); }
-    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
-    .section-head h2 { font-size: clamp(28px, 3.6vw, 38px); letter-spacing: -0.015em; }
-    .section-head .mono { color: var(--text-muted); font-size: 14px; }
+    section.block { padding: 96px 0; border-top: 1px solid var(--line); }
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 40px; }
+    .section-head h2 { display: flex; align-items: center; gap: 12px; font-size: 32px; line-height: 1.15; letter-spacing: -0.015em; }
+    .section-head p { color: var(--text-3); font-size: 15px; }
 
-    .featured { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
-    .featured-media { background: var(--bg-alt); padding: 24px; display: flex; align-items: center; }
-    .featured-media img { border-radius: 8px; border: 1px solid var(--border); }
-    .featured-body { padding: 32px; display: flex; flex-direction: column; gap: 14px; }
-
+    /* Projects */
     .project-title { display: flex; align-items: center; gap: 12px; }
     .project-title img { width: 40px; height: 40px; border-radius: 10px; }
-    .project-title h3 { font-size: 22px; }
-    .tag { font: 12px "IBM Plex Mono", monospace; color: var(--text-muted); }
-    .project p { margin: 0; color: var(--text-muted); }
-    .links { display: flex; flex-wrap: wrap; gap: 16px; margin-top: auto; padding-top: 6px; font-weight: 600; font-size: 15px; }
-    .links a { color: var(--accent); text-decoration: none; }
-    .links a:hover { text-decoration: underline; }
+    .project-title h3 { font-size: 20px; line-height: 1.2; }
+    .project p { color: var(--text-2); font-size: 15px; line-height: 24px; }
+    .links { display: flex; flex-wrap: wrap; gap: 20px; margin-top: auto; padding-top: 4px; font-size: 15px; font-weight: 500; }
+    .links a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: text-decoration-color 150ms var(--ease); }
+    .links a:hover { text-decoration-color: currentColor; }
 
-    .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+    .featured { display: grid; grid-template-columns: 7fr 5fr; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+    .featured-media { background: var(--raised); padding: 24px; display: flex; align-items: center; }
+    .featured-media img { border-radius: 8px; border: 1px solid var(--line); }
+    .featured-body { padding: 32px; display: flex; flex-direction: column; gap: 16px; }
 
-    .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
-    .more a { display: block; text-decoration: none; padding: 16px 18px; border: 1px solid var(--border); border-radius: 10px; transition: border-color .15s, background .15s; }
-    .more a:hover { border-color: var(--accent); background: var(--surface); }
-    .more strong { display: block; font: 500 15px "IBM Plex Mono", monospace; }
-    .more span { font-size: 14px; color: var(--text-muted); }
+    .projects { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
 
-    .about { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-    .about p { margin: 0 0 16px; font-size: 17px; }
-    .principles { display: grid; gap: 12px; margin-top: 8px; }
-    .principle { display: flex; gap: 14px; align-items: baseline; }
-    .principle .mono { color: var(--accent); min-width: 72px; }
-    .principle span:last-child { color: var(--text-muted); }
+    .more-label { margin: 40px 0 12px; font-size: 14px; color: var(--text-3); }
+    .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .more a {
+      display: flex; flex-direction: column; gap: 4px; text-decoration: none; padding: 16px 20px;
+      border: 1px solid var(--line); border-radius: 12px;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .more a:hover { background: var(--card); border-color: var(--line-strong); }
+    .more strong { font: 500 14px/20px "IBM Plex Mono", monospace; }
+    .more span { font-size: 14px; line-height: 20px; color: var(--text-2); }
 
-    .stack { display: grid; gap: 22px; align-content: start; padding-top: 72px; }
-    .stack h3 { font: 500 13px "IBM Plex Mono", monospace; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 500 14px "IBM Plex Mono", monospace; }
+    /* About */
+    .about { display: grid; grid-template-columns: 7fr 5fr; gap: 64px; }
+    .about-text p { font-size: 17px; line-height: 28px; margin-bottom: 16px; max-width: 36rem; }
+    .principles { display: grid; gap: 12px; margin-top: 32px; }
+    .principle { display: grid; grid-template-columns: 80px 1fr; gap: 16px; align-items: center; }
+    .principle .node { justify-content: center; color: var(--text); }
+    .principle span:last-child { color: var(--text-2); font-size: 15px; }
+    .stack { display: grid; gap: 24px; align-content: start; }
+    .stack h3 { font-size: 14px; color: var(--text-3); margin-bottom: 8px; }
+    .stack .node { height: 28px; padding: 0 12px; font-size: 13px; color: var(--text); }
+    .creds { display: grid; gap: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .cred { display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
+    .cred strong { font-size: 15px; line-height: 22px; font-weight: 500; }
+    .cred > span { font-size: 14px; line-height: 20px; color: var(--text-2); }
+    .nowrap { white-space: nowrap; }
+    a.cred strong { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: text-decoration-color 150ms var(--ease); }
+    a.cred:hover strong { text-decoration-color: currentColor; }
 
-    .contact { text-align: center; padding-top: 96px; padding-bottom: 96px; }
-    .contact h2 { font-size: clamp(32px, 4.6vw, 48px); letter-spacing: -0.02em; margin-bottom: 14px; }
-    .contact p { color: var(--text-muted); margin: 0 0 28px; font-size: 18px; }
+    /* Contact */
+    .contact { text-align: center; }
+    .contact h2 { font-size: 40px; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 16px; }
+    .contact p { color: var(--text-2); font-size: 18px; line-height: 28px; margin: 0 auto 32px; max-width: 32rem; }
     .contact .cta { justify-content: center; }
 
-    footer { border-top: 1px solid var(--border); padding: 24px 0 40px; font-size: 14px; color: var(--text-muted); }
+    footer { border-top: 1px solid var(--line); padding: 24px 0 40px; font-size: 14px; color: var(--text-3); }
     footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+    .social { display: flex; gap: 20px; }
+    .social a, .elsewhere a { color: var(--text-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease); }
+    .social a:hover, .elsewhere a:hover { color: var(--text); text-decoration-color: currentColor; }
+    .contact .elsewhere { margin: 24px auto 0; font-size: 15px; color: var(--text-3); }
+
+    /* One entrance on load */
+    @media (prefers-reduced-motion: no-preference) {
+      .hero > * { animation: rise 400ms var(--ease) both; }
+      .hero > *:nth-child(2) { animation-delay: 60ms; }
+      @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+    }
 
     @media (max-width: 900px) {
-      .hero, .about { grid-template-columns: 1fr; gap: 40px; }
-      .hero { padding-top: 24px; }
+      .hero, .about { grid-template-columns: 1fr; gap: 48px; }
+      .hero { min-height: 0; padding-top: 48px; padding-bottom: 80px; }
       .featured { grid-template-columns: 1fr; }
-      .stack { padding-top: 0; }
       .more { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 600px) {
+      .wrap { padding-left: 24px; padding-right: 24px; }
       .nav-links a.hide-sm { display: none; }
+      .hero h1 { font-size: 36px; }
       .projects, .more { grid-template-columns: 1fr; }
-      .featured-body, .card { padding: 22px; }
-      .featured-media { padding: 14px; }
-      section.block { padding: 60px 0; }
+      .featured-body, .card { padding: 24px; }
+      .featured-media { padding: 16px; }
+      section.block { padding: 64px 0; }
+      .section-head h2 { font-size: 28px; }
+      .contact h2 { font-size: 32px; }
+      .sheet svg { padding: 16px 12px; }
+      .sheet .label { font-size: 16px; }
+    }
+    /* Theme toggle: follows the system until the visitor picks one, shared by every page on the site */
+    :root { color-scheme: light dark; }
+    :root[data-theme="light"] { color-scheme: light; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    .nav-links { align-items: center; }
+    .theme-toggle {
+      display: grid; place-items: center; width: 36px; height: 36px; padding: 0; margin: 0 -4px;
+      border: 1px solid transparent; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .theme-toggle:hover { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .theme-toggle svg { display: block; }
+    .theme-toggle .sun { display: none; }
+    :root[data-theme="dark"] .theme-toggle .sun { display: block; }
+    :root[data-theme="dark"] .theme-toggle .moon { display: none; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .theme-toggle .sun { display: block; }
+      :root:not([data-theme="light"]) .theme-toggle .moon { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="wrap">
     <nav>
-      <a class="logo" href="#">tung<span>thanh</span></a>
+      <a class="logo" href="#"><i aria-hidden="true"></i>tungthanh</a>
       <div class="nav-links">
         <a href="#projects">Projects</a>
         <a class="hide-sm" href="#about">About</a>
         <a href="#contact">Contact</a>
+        <button class="theme-toggle" type="button" aria-label="Switch theme"><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
       </div>
     </nav>
   </header>
@@ -191,60 +280,60 @@
   <main>
     <div class="wrap hero">
       <div>
-        <p class="kicker">solve() · build() · ship()</p>
-        <h1>Tung Thanh</h1>
-        <p class="role">Software Engineer · Solution Architect</p>
-        <p class="lede">I design and build scalable backend systems with Go, Node.js and TypeScript on AWS. In my spare time I make small tools that make everyday work easier.</p>
+        <p class="who"><strong>Tung Thanh</strong><span>Software engineer and solution architect</span></p>
+        <h1>Backend systems that stay fast and reliable as they grow</h1>
+        <p class="lede">I design and build them with Go, Node.js and TypeScript on AWS. In my spare time I make small tools that make everyday work easier.</p>
         <div class="cta">
           <a class="btn" href="#projects">See my work</a>
           <a class="btn ghost" href="https://github.com/cs-tungthanh">GitHub</a>
         </div>
       </div>
 
-      <div class="diagram" aria-hidden="true">
-        <div class="diagram-bar"><i></i><i></i><i></i><span>architecture.drawio</span></div>
-        <svg viewBox="0 56 500 188" id="arch">
-          <path class="wire" id="w1" d="M92 150 H138"/>
-          <path class="wire" id="w2" d="M222 150 C248 150 248 90 273 90"/>
-          <path class="wire" id="w3" d="M222 150 C248 150 248 210 273 210"/>
-          <path class="wire" id="w4" d="M357 90 H408"/>
-          <path class="wire" id="w5" d="M357 210 H408"/>
-          <path class="wire" id="w6" d="M357 210 C382 210 382 90 408 90"/>
-          <path class="wire" id="w7" d="M357 90 C382 90 382 150 408 150"/>
-          <path class="wire" id="w8" d="M357 210 C382 210 382 150 408 150"/>
+      <figure class="sheet" aria-hidden="true" style="margin: 0">
+        <div class="sheet-bar"><span>architecture.drawio</span><span class="legend"><i></i>request</span></div>
+        <svg viewBox="0 64 500 172" id="arch">
+          <path class="wire" d="M92 150 H138"/>
+          <path class="wire" d="M222 150 C248 150 248 90 273 90"/>
+          <path class="wire" d="M222 150 C248 150 248 210 273 210"/>
+          <path class="wire" d="M357 90 H408"/>
+          <path class="wire" d="M357 210 H408"/>
+          <path class="wire" d="M357 210 C382 210 382 90 408 90"/>
+          <path class="wire" d="M357 90 C382 90 382 150 408 150"/>
+          <path class="wire" d="M357 210 C382 210 382 150 408 150"/>
 
-          <rect class="box" x="8" y="132" width="84" height="36" rx="8"/>
+          <path class="route" d="M92 150 H138"/>
+          <path class="route" d="M222 150 C248 150 248 90 273 90"/>
+          <path class="route" d="M357 90 H408"/>
+          <path id="trace" fill="none" stroke="none" d="M92 150 H222 C248 150 248 90 273 90 H408"/>
+
+          <rect class="box" x="8" y="132" width="84" height="36" rx="6"/>
           <text class="label" x="50" y="154" text-anchor="middle">client</text>
-          <rect class="box hot" x="138" y="132" width="84" height="36" rx="8"/>
-          <text class="label" x="180" y="154" text-anchor="middle">gateway</text>
-          <rect class="box" x="273" y="72" width="84" height="36" rx="8"/>
-          <text class="label" x="315" y="94" text-anchor="middle">go-svc</text>
-          <rect class="box" x="273" y="192" width="84" height="36" rx="8"/>
+          <rect class="box on" x="138" y="132" width="84" height="36" rx="6"/>
+          <text class="label on" x="180" y="154" text-anchor="middle">gateway</text>
+          <rect class="box on" x="273" y="72" width="84" height="36" rx="6"/>
+          <text class="label on" x="315" y="94" text-anchor="middle">go-svc</text>
+          <rect class="box" x="273" y="192" width="84" height="36" rx="6"/>
           <text class="label" x="315" y="214" text-anchor="middle">node-svc</text>
-          <rect class="box" x="408" y="72" width="84" height="36" rx="8"/>
-          <text class="label" x="450" y="94" text-anchor="middle">postgres</text>
-          <rect class="box" x="408" y="132" width="84" height="36" rx="8"/>
+          <rect class="box on" x="408" y="72" width="84" height="36" rx="6"/>
+          <text class="label on" x="450" y="94" text-anchor="middle">postgres</text>
+          <rect class="box" x="408" y="132" width="84" height="36" rx="6"/>
           <text class="label" x="450" y="154" text-anchor="middle">dynamodb</text>
-          <rect class="box" x="408" y="192" width="84" height="36" rx="8"/>
+          <rect class="box" x="408" y="192" width="84" height="36" rx="6"/>
           <text class="label" x="450" y="214" text-anchor="middle">redis</text>
 
-          <circle class="dot" r="3.5"><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#w1"/></animateMotion></circle>
-          <circle class="dot" r="3.5"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#w2"/></animateMotion></circle>
-          <circle class="dot" r="3.5"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#w3"/></animateMotion></circle>
-          <circle class="dot" r="3.5"><animateMotion dur="1.1s" repeatCount="indefinite"><mpath href="#w4"/></animateMotion></circle>
-          <circle class="dot" r="3.5"><animateMotion dur="1.1s" repeatCount="indefinite"><mpath href="#w5"/></animateMotion></circle>
-          <circle class="dot" r="3.5"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#w6"/></animateMotion></circle>
-          <circle class="dot" r="3.5"><animateMotion dur="1.3s" repeatCount="indefinite"><mpath href="#w7"/></animateMotion></circle>
-          <circle class="dot" r="3.5"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#w8"/></animateMotion></circle>
+          <circle class="dot" r="3.5">
+            <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.6;1" calcMode="linear"><mpath href="#trace"/></animateMotion>
+            <animate attributeName="opacity" dur="4s" repeatCount="indefinite" values="1;1;0;0" keyTimes="0;0.6;0.66;1"/>
+          </circle>
         </svg>
-      </div>
+      </figure>
     </div>
 
     <section class="block" id="projects">
       <div class="wrap">
         <div class="section-head">
           <h2>Side projects</h2>
-          <span class="mono">built in my spare time</span>
+          <p>Built in my spare time</p>
         </div>
 
         <article class="featured project">
@@ -254,11 +343,12 @@
           <div class="featured-body">
             <div class="project-title">
               <img src="projects/sayly/sayly.png" alt="">
-              <div><h3>Sayly</h3><span class="tag">Browser extension · TypeScript</span></div>
+              <h3>Sayly</h3>
             </div>
-            <p>Select English text on any web page to hear it spoken, see the IPA for every word and read a translation into 34 languages. Built for English learners, with a bundled 126,000-word dictionary so most lookups stay in the browser.</p>
+            <div class="nodes"><span class="node">Browser extension</span><span class="node">TypeScript</span></div>
+            <p>Helps English learners hear and say words right. Select text on any web page to hear it read aloud, see how each word is pronounced and translate it into your language. It also turns YouTube captions into a listening lesson.</p>
             <div class="links">
-              <a href="projects/sayly/">Website & demo →</a>
+              <a href="projects/sayly/">Website and demo</a>
               <a href="https://chromewebstore.google.com/detail/cjjpjacmmikigllekaeokclopngphbgo">Chrome Web Store</a>
               <a href="https://github.com/cs-tungthanh/sayly">Source</a>
             </div>
@@ -269,48 +359,63 @@
           <article class="card project">
             <div class="project-title">
               <img src="assets/nook.png" alt="">
-              <div><h3>Nook</h3><span class="tag">macOS menu-bar app · Swift</span></div>
+              <h3>Nook</h3>
             </div>
-            <p>A panel that drops from the Mac's notch with a Pomodoro timer, a shutdown timer, background music from YouTube, screen recording, Bluetooth devices and system stats. Installs with Homebrew and updates itself.</p>
+            <div class="nodes"><span class="node">macOS menu-bar app</span><span class="node">Swift</span></div>
+            <p>Everyday Mac tools in one panel that drops from the notch: a Pomodoro timer to stay focused, a shutdown timer, background music, screen recording, your Bluetooth devices and how hard your Mac is working.</p>
             <div class="links">
-              <a href="projects/nook/">Website →</a>
+              <a href="projects/nook/">Website</a>
               <a href="https://github.com/cs-tungthanh/nook">Source</a>
             </div>
           </article>
           <article class="card project">
             <div class="project-title">
               <img src="assets/leetcode-vscode.svg" alt="">
-              <div><h3>LeetCode for VS Code</h3><span class="tag">VS Code extension · TypeScript</span></div>
+              <h3>LeetCode for VS Code</h3>
             </div>
-            <p>Search any problem, open today's daily challenge and get starter code in your language, all without leaving the editor. The preview uses VS Code's own theme colors.</p>
-            <div class="links"><a href="https://github.com/cs-tungthanh/leetcode-vscode">Source →</a></div>
+            <div class="nodes"><span class="node">VS Code extension</span><span class="node">TypeScript</span></div>
+            <p>Practice LeetCode without leaving your editor. Search any problem, open today's daily challenge and start solving it in your language right in VS Code.</p>
+            <div class="links"><a href="https://github.com/cs-tungthanh/leetcode-vscode">Source</a></div>
           </article>
         </div>
 
+        <p class="more-label">More on GitHub</p>
         <div class="more">
-          <a href="https://github.com/cs-tungthanh/memo.learning"><strong>memo.learning</strong><span>My notes on databases, networking, architecture and AWS.</span></a>
-          <a href="https://github.com/cs-tungthanh/microservice-app"><strong>microservice-app</strong><span>A web app backed by Go microservices behind a broker.</span></a>
-          <a href="https://github.com/cs-tungthanh/Bank_Golang"><strong>Bank_Golang</strong><span>A banking backend I built while learning Go.</span></a>
+          <a href="https://github.com/cs-tungthanh/memo.learning"><strong>memo.learning</strong><span>My notes on databases, networking, architecture and AWS</span></a>
+          <a href="https://github.com/cs-tungthanh/microservice-app"><strong>microservice-app</strong><span>A web app backed by Go microservices behind a broker</span></a>
+          <a href="https://github.com/cs-tungthanh/Bank_Golang"><strong>Bank_Golang</strong><span>A banking backend I built while learning Go</span></a>
         </div>
       </div>
     </section>
 
     <section class="block" id="about">
-      <div class="wrap about">
-        <div>
-          <div class="section-head"><h2>About</h2></div>
-          <p>I'm a software engineer and solution architect based in Vietnam. I spend my days on backend systems that need to stay fast and reliable as they grow, mostly in Go and Node.js on AWS.</p>
-          <p>I'm happiest turning a messy problem into a clean, dependable solution, and I keep learning to get better at it.</p>
-          <div class="principles">
-            <div class="principle"><span class="mono">solve</span><span>Understand the problem before reaching for a tool.</span></div>
-            <div class="principle"><span class="mono">build</span><span>Keep it simple enough that the next person can change it.</span></div>
-            <div class="principle"><span class="mono">ship</span><span>Get it in front of people, then make it better.</span></div>
+      <div class="wrap">
+        <div class="section-head"><h2>About</h2></div>
+        <div class="about">
+          <div class="about-text">
+            <p>I'm a software engineer and solution architect based in Vietnam. I spend my days on backend systems that need to stay fast and reliable as they grow, mostly in Go and Node.js on AWS.</p>
+            <p>I'm happiest turning a messy problem into a clean, dependable solution, and I keep learning to get better at it.</p>
+            <div class="principles">
+              <div class="principle"><span class="node">solve()</span><span>Understand the problem before reaching for a tool</span></div>
+              <div class="principle"><span class="node">build()</span><span>Keep it simple enough that the next person can change it</span></div>
+              <div class="principle"><span class="node">ship()</span><span>Get it in front of people, then make it better</span></div>
+            </div>
           </div>
-        </div>
-        <div class="stack">
-          <div><h3>Languages</h3><div class="chips"><span class="chip">Go</span><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">Python</span></div></div>
-          <div><h3>Cloud &amp; infra</h3><div class="chips"><span class="chip">AWS</span><span class="chip">Docker</span></div></div>
-          <div><h3>Data</h3><div class="chips"><span class="chip">PostgreSQL</span><span class="chip">Redis</span><span class="chip">DynamoDB</span></div></div>
+          <div class="stack">
+            <div><h3>Languages</h3><div class="nodes"><span class="node">Go</span><span class="node">TypeScript</span><span class="node">Node.js</span><span class="node">Python</span></div></div>
+            <div><h3>Cloud and infra</h3><div class="nodes"><span class="node">AWS</span><span class="node">Docker</span></div></div>
+            <div><h3>Data</h3><div class="nodes"><span class="node">PostgreSQL</span><span class="node">Redis</span><span class="node">DynamoDB</span></div></div>
+            <div class="creds">
+              <div>
+                <h3>Certification</h3>
+                <a class="cred" href="https://www.credly.com/badges/5f9acf3f-c766-411b-a2d4-38b3d57889bf"><strong>AWS Certified Solutions Architect – Associate</strong><span>Amazon Web Services</span></a>
+              </div>
+              <div>
+                <h3>Education</h3>
+                <div class="cred"><strong>Ho Chi Minh City University of Technology</strong><span>Bachelor of Engineering in Computer Science · <span class="nowrap">2016–2020</span></span></div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -321,16 +426,17 @@
         <p>Questions about a project, or something you'd like to build together? Send me an email.</p>
         <div class="cta">
           <a class="btn" href="mailto:cs.tungthanh@gmail.com">cs.tungthanh@gmail.com</a>
-          <a class="btn ghost" href="https://github.com/cs-tungthanh">GitHub</a>
+          <a class="btn ghost" href="https://www.linkedin.com/in/tungthanh14/">LinkedIn</a>
         </div>
+        <p class="elsewhere">Also on <a href="https://github.com/cs-tungthanh">GitHub</a> and <a href="https://leetcode.com/u/cstungthanh/">LeetCode</a></p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      <span>© 2026 Tung Thanh</span>
-      <span class="mono">made in Vietnam 🇻🇳</span>
+      <span>© 2026 Tung Thanh · Made in Vietnam</span>
+      <span class="social"><a href="https://github.com/cs-tungthanh">GitHub</a><a href="https://www.linkedin.com/in/tungthanh14/">LinkedIn</a><a href="https://leetcode.com/u/cstungthanh/">LeetCode</a></span>
     </div>
   </footer>
 
@@ -341,6 +447,25 @@
       arch.pauseAnimations();
       arch.querySelectorAll('.dot').forEach((dot) => dot.remove());
     }
+  </script>
+  <script>
+    // Flip between light and dark, remember the choice, and keep the button's label honest
+    (() => {
+      const root = document.documentElement;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const current = () => root.dataset.theme || (system.matches ? 'dark' : 'light');
+      const label = () => document.querySelectorAll('.theme-toggle').forEach((b) => {
+        b.setAttribute('aria-label', current() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      });
+      document.querySelectorAll('.theme-toggle').forEach((b) => b.addEventListener('click', () => {
+        const next = current() === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        label();
+      }));
+      system.addEventListener('change', label);
+      label();
+    })();
   </script>
 </body>
 </html>
