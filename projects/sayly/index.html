@@ -226,13 +226,25 @@
     .elang-popup-content-wrapper { padding: 12px 16px; }
     .elang-icon { display: block; flex-shrink: 0; pointer-events: none; }
     .elang-popup-drag-handle {
+      display: flex; align-items: center; gap: 4px; min-height: 28px; box-sizing: border-box;
       background: linear-gradient(to bottom, var(--elang-handle-top), var(--elang-handle-bottom));
       border-bottom: 1px solid var(--elang-handle-line); padding: 4px; cursor: move;
       color: var(--elang-placeholder); border-radius: 8px 8px 0 0; position: relative; user-select: none;
     }
-    .elang-popup-drag-handle .elang-icon { margin: 0 auto; }
+    .elang-popup-drag-handle > .elang-icon { margin: 0 auto 0 12px; }
+    /* The Auto pill: grey like the other header controls; the icon (speaker or muted) shows the state */
+    .elang-popup-auto-play {
+      display: inline-flex; align-items: center; gap: 3px; height: 20px; margin: 0; padding: 0 7px 0 6px;
+      border: none; border-radius: 10px; background: var(--elang-close-bg); color: var(--elang-close-text);
+      font: 600 11px/20px system-ui, -apple-system, sans-serif; white-space: nowrap; cursor: pointer;
+      transition: background .18s, color .18s;
+    }
+    .elang-popup-auto-play:hover { background: var(--elang-accent-soft); color: var(--elang-accent); }
+    .elang-popup-auto-play:focus-visible { outline: 2px solid var(--elang-accent); outline-offset: 1px; }
+    .elang-popup-auto-play-changed { animation: elang-auto-play-pop .26s ease-out; }
+    @keyframes elang-auto-play-pop { 40% { transform: scale(1.12); } }
     .elang-popup-close-button {
-      position: absolute; top: 2px; right: 4px; width: 20px; height: 20px; border: none; padding: 0;
+      flex: none; width: 20px; height: 20px; border: none; padding: 0;
       background: var(--elang-close-bg); color: var(--elang-close-text); border-radius: 50%; cursor: pointer;
       display: flex; align-items: center; justify-content: center; transition: all .2s;
     }
@@ -559,7 +571,7 @@
           <div class="feature">
             <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></div>
             <h3>Hear it</h3>
-            <p>Play the whole selection or a single word, from 0.5× to 1.5× speed.</p>
+            <p>Play the whole selection or a single word, from 0.5× to 1.5× speed, or let it play the moment the popup opens.</p>
           </div>
           <div class="feature">
             <div class="ico glyph" aria-hidden="true">/ə/</div>
@@ -589,7 +601,7 @@
           <div class="feature">
             <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="12" x="2" y="6" rx="6"/><circle cx="8" cy="12" r="2"/></svg></div>
             <h3>Per-site switch</h3>
-            <p>Turn Sayly off on sites where you don't want it, right from the toolbar.</p>
+            <p>Turn Sayly off, or auto-play on, site by site, from the toolbar or the popup's Auto button.</p>
           </div>
           <div class="feature">
             <div class="ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg></div>
@@ -762,6 +774,7 @@
     // Lucide icons the popup uses (src/ui/icons.ts)
     const ICON_PATHS = {
       speak: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+      speakOff: '<path d="M16 9a5 5 0 0 1 .95 2.293"/><path d="M19.364 5.636a9 9 0 0 1 1.889 9.96"/><path d="m2 2 20 20"/><path d="m7 7-.587.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298V11"/><path d="M9.828 4.172A.686.686 0 0 1 11 4.657v.686"/>',
       stop: '<rect width="18" height="18" x="3" y="3" rx="2"/>',
       close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
       dictionary: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
@@ -912,6 +925,34 @@
     // Where the popup is shown: the reading demo's page, or the YouTube demo's player
     let popupHost = page;
 
+    // Auto-play for this demo page, off until the visitor turns it on with the popup's Auto pill
+    let autoPlay = false;
+
+    // Mirrors createAutoPlaySwitch() in src/ui/popup-builder.ts
+    function autoPlaySwitch() {
+      const button = el('button', 'elang-popup-auto-play');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Play sound automatically');
+      const show = () => {
+        button.setAttribute('aria-pressed', String(autoPlay));
+        button.title = autoPlay
+          ? 'Auto-play is on\nClick to stop reading text aloud automatically on this site'
+          : 'Auto-play is off\nClick to hear text read aloud automatically on this site';
+        setIcon(button, autoPlay ? 'speak' : 'speakOff', 12);
+        button.append('Auto');
+      };
+      show();
+      button.addEventListener('click', (e) => {
+        e.stopPropagation();
+        autoPlay = !autoPlay;
+        show();
+        button.classList.remove('elang-popup-auto-play-changed');
+        void button.offsetWidth;
+        button.classList.add('elang-popup-auto-play-changed');
+      });
+      return button;
+    }
+
     // Mirrors createPopup() in src/ui/popup-builder.ts
     function showPopup(text, rect, host = page) {
       // A selection's popup taking over from a hovered caption word leaves the video paused, as in the extension
@@ -926,7 +967,7 @@
       const closeBtn = el('button', 'elang-popup-close-button');
       setIcon(closeBtn, 'close', 14, 'Close (Esc)');
       closeBtn.addEventListener('click', (e) => { e.stopPropagation(); hidePopup(); });
-      handle.append(closeBtn);
+      handle.append(autoPlaySwitch(), closeBtn);
       popup.append(handle);
       makeDraggable(handle);
 
@@ -934,6 +975,7 @@
       popup.append(content);
 
       const single = text.match(SINGLE_WORD_PATTERN)?.[1];
+      let mainPlay;
       const translation = TRANSLATIONS[(single || text).toLowerCase().replace(/\s+/g, ' ')];
 
       if (single) {
@@ -941,7 +983,8 @@
         const header = el('div', 'elang-popup-word-header');
         const details = el('div', 'elang-popup-word-header-details');
         details.append(el('span', 'elang-popup-word-header-word', single), el('span', 'elang-popup-word-header-ipa', IPA[key] ? `/${IPA[key]}/` : 'No IPA found'));
-        header.append(details, playButton(single), copyButton(() => [single, IPA[key] && `/${IPA[key]}/`].filter(Boolean).join(' ')), dictionaryLink('elang-play-button', single));
+        mainPlay = playButton(single);
+        header.append(details, mainPlay, copyButton(() => [single, IPA[key] && `/${IPA[key]}/`].filter(Boolean).join(' ')), dictionaryLink('elang-play-button', single));
         content.append(header);
       } else {
         const bubble = wordBubble();
@@ -961,7 +1004,8 @@
         });
         const source = el('div', 'elang-popup-source');
         const actions = el('div', 'elang-popup-source-actions');
-        actions.append(playButton(text), copyButton(() => [text, translation?.text].filter(Boolean).join('\n')));
+        mainPlay = playButton(text);
+        actions.append(mainPlay, copyButton(() => [text, translation?.text].filter(Boolean).join('\n')));
         source.append(textDiv, actions);
         content.append(source);
         textDiv.addEventListener('scroll', bubble.close);
@@ -981,6 +1025,8 @@
       popupHost = host;
       if (popup.parentElement !== host) host.append(popup);
       popup.classList.add('open');
+      // After showing, as in the extension: replacing the previous popup stops its speech
+      if (autoPlay) mainPlay.click();
       const box = host.getBoundingClientRect();
       const left = rect.left - box.left;
       popup.style.left = Math.max(12, Math.min(left, box.width - popup.offsetWidth - 12)) + 'px';
